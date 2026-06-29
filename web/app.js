@@ -5,18 +5,162 @@ const statusDetail = document.getElementById("status-detail");
 const resultsEl = document.getElementById("results");
 const infoEl = document.getElementById("info");
 const submitBtn = document.getElementById("submit-btn");
-const midiLink = document.getElementById("midi-link");
-const xmlLink = document.getElementById("xml-link");
-const previewBtn = document.getElementById("preview-btn");
+const playerSection = document.getElementById("player-section");
+const playerStatus = document.getElementById("player-status");
+const midiPlayer = document.getElementById("midi-player");
+const staffContainer = document.getElementById("staff-container");
 const osmdContainer = document.getElementById("osmd-container");
+const osmdUnavailable = document.getElementById("osmd-unavailable");
+const viewTabs = document.querySelectorAll(".view-tab");
+const tabPanels = {
+  "piano-roll": document.getElementById("tab-piano-roll"),
+  staff: document.getElementById("tab-staff"),
+  osmd: document.getElementById("tab-osmd"),
+};
 
-let lastMusicXmlUrl = null;
+let midiObjectUrl = null;
+let cachedMusicXml = null;
+let cachedNoteSequence = null;
+let osmdRendered = false;
+let staffRendered = false;
+let staffVisualizerInstance = null;
 
 function formatMaxDuration(sec) {
   if (sec >= 60 && sec % 60 === 0) return `${sec / 60} min`;
   if (sec >= 60) return `${(sec / 60).toFixed(1)} min`;
   return `${sec}s`;
 }
+
+function midiB64ToObjectUrl(midiB64) {
+  const bin = atob(midiB64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return URL.createObjectURL(new Blob([bytes], { type: "audio/midi" }));
+}
+
+function resetViews() {
+  cachedMusicXml = null;
+  cachedNoteSequence = null;
+  osmdRendered = false;
+  staffRendered = false;
+  osmdContainer.innerHTML = "";
+  osmdContainer.classList.add("hidden");
+  osmdUnavailable.classList.add("hidden");
+  staffVisualizerInstance = null;
+  staffContainer.innerHTML = "";
+  switchTab("piano-roll");
+}
+
+async function renderStaff() {
+  if (staffRendered || !cachedNoteSequence) return;
+
+  // StaffSVGVisualizer draws into a hidden (0-size) panel unless we wait for layout.
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+
+  staffContainer.innerHTML = "";
+
+  let sequenceForStaff = cachedNoteSequence;
+  try {
+    sequenceForStaff = core.sequences.quantizeNoteSequence(
+      core.sequences.clone(cachedNoteSequence),
+      4,
+    );
+  } catch {
+    // Some MIDI files have tempo/time-sig changes; staff can still render unquantized.
+  }
+
+  staffVisualizerInstance = new core.StaffSVGVisualizer(sequenceForStaff, staffContainer, {
+    noteHeight: 8,
+    pixelsPerTimeStep: 0,
+    noteRGB: "0, 0, 0",
+    activeNoteRGB: "60, 120, 255",
+  });
+  staffRendered = true;
+}
+
+async function renderOsmd(musicxml) {
+  osmdUnavailable.classList.add("hidden");
+  osmdContainer.classList.remove("hidden");
+  osmdContainer.innerHTML = "";
+
+  try {
+    const osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(osmdContainer, {
+      autoResize: true,
+      drawTitle: true,
+    });
+    await osmd.load(musicxml);
+    osmd.render();
+    osmdRendered = true;
+  } catch {
+    osmdContainer.classList.add("hidden");
+    osmdUnavailable.textContent = "Could not render MusicXML for this transcription.";
+    osmdUnavailable.classList.remove("hidden");
+  }
+}
+
+function switchTab(tabId) {
+  viewTabs.forEach((btn) => {
+    const active = btn.dataset.tab === tabId;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  Object.entries(tabPanels).forEach(([id, panel]) => {
+    panel.classList.toggle("hidden", id !== tabId);
+  });
+
+  if (tabId === "staff" && !staffRendered) {
+    renderStaff();
+  }
+
+  if (tabId === "osmd") {
+    if (!cachedMusicXml) {
+      osmdContainer.classList.add("hidden");
+      osmdUnavailable.textContent = "MusicXML export unavailable for this transcription.";
+      osmdUnavailable.classList.remove("hidden");
+      return;
+    }
+    if (!osmdRendered) {
+      renderOsmd(cachedMusicXml);
+    }
+  }
+}
+
+async function loadMidiPlayer(midiB64, musicxml) {
+  if (midiObjectUrl) {
+    URL.revokeObjectURL(midiObjectUrl);
+    midiObjectUrl = null;
+  }
+
+  resetViews();
+  cachedMusicXml = musicxml || null;
+
+  if (!cachedMusicXml) {
+    const osmdTab = document.querySelector('.view-tab[data-tab="osmd"]');
+    osmdTab.disabled = true;
+    if (osmdTab.classList.contains("active")) {
+      switchTab("piano-roll");
+    }
+  } else {
+    document.querySelector('.view-tab[data-tab="osmd"]').disabled = false;
+  }
+
+  playerSection.classList.remove("hidden");
+  playerStatus.textContent = "Loading piano sound…";
+  playerStatus.classList.remove("hidden");
+
+  midiObjectUrl = midiB64ToObjectUrl(midiB64);
+  const noteSequence = await core.urlToNoteSequence(midiObjectUrl);
+  cachedNoteSequence = noteSequence;
+  midiPlayer.noteSequence = noteSequence;
+  playerStatus.classList.add("hidden");
+}
+
+viewTabs.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (btn.disabled) return;
+    switchTab(btn.dataset.tab);
+  });
+});
 
 fetch("/api/config")
   .then((r) => r.json())
@@ -52,9 +196,9 @@ form.addEventListener("submit", async (e) => {
   submitBtn.disabled = true;
   statusEl.classList.remove("hidden");
   resultsEl.classList.add("hidden");
-  osmdContainer.classList.add("hidden");
+  playerSection.classList.add("hidden");
   statusText.textContent = "Processing…";
-  statusDetail.textContent = "Running Basic Pitch on full mix…";
+  statusDetail.textContent = "Transcribing audio…";
 
   try {
     const resp = await fetch("/api/transcribe", { method: "POST", body: fd });
@@ -75,32 +219,12 @@ form.addEventListener("submit", async (e) => {
         <dt>Notes</dt><dd>${Object.entries(info.n_notes).map(([k, v]) => `${k}: ${v}`).join(", ")}</dd>
       </dl>`;
 
-    midiLink.href = data.midi_url;
-    xmlLink.href = data.musicxml_url;
-    lastMusicXmlUrl = data.musicxml_url;
-
     resultsEl.classList.remove("hidden");
+    await loadMidiPlayer(data.midi_b64, data.musicxml);
   } catch (err) {
     statusText.textContent = "Error";
     statusDetail.textContent = err.message;
   } finally {
     submitBtn.disabled = false;
   }
-});
-
-previewBtn.addEventListener("click", async () => {
-  if (!lastMusicXmlUrl) return;
-
-  osmdContainer.classList.remove("hidden");
-  osmdContainer.innerHTML = "";
-
-  const resp = await fetch(lastMusicXmlUrl);
-  const xml = await resp.text();
-
-  const osmd = new opensheetmusicdisplay.OpenSheetMusicDisplay(osmdContainer, {
-    autoResize: true,
-    drawTitle: true,
-  });
-  await osmd.load(xml);
-  osmd.render();
 });

@@ -11,7 +11,7 @@ body {
 }
 
 .container {
-  max-width: 720px;
+  max-width: 960px;
   margin: 0 auto;
   padding: 2rem 1rem 4rem;
 }
@@ -79,7 +79,7 @@ select {
   margin: 0;
 }
 
-.hidden {
+.grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 0.75rem;
@@ -125,12 +125,83 @@ button:disabled {
   display: none !important;
 }
 
-#osmd-container {
+#player-section {
   margin-top: 1rem;
+}
+
+#player-section midi-player {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.view-tab {
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid #3c4048;
+  background: #0f1117;
+  color: #c4c7c5;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-tab:hover:not(:disabled) {
+  border-color: #4c8bf5;
+  color: #e8eaed;
+}
+
+.view-tab.active {
+  background: #4c8bf5;
+  border-color: #4c8bf5;
+  color: #fff;
+}
+
+.view-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tab-caption {
+  margin: 0 0 0.5rem;
+}
+
+.tab-panel midi-visualizer {
+  display: block;
+  width: 100%;
+  min-height: 280px;
   overflow-x: auto;
-  background: white;
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.25rem;
+}
+
+#staff-container {
+  min-height: 320px;
+  overflow-x: auto;
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.25rem;
+}
+
+#staff-container svg {
+  display: block;
+  min-width: 100%;
+}
+
+#osmd-container {
+  overflow-x: auto;
+  background: #fff;
   border-radius: 8px;
   padding: 0.5rem;
+  min-height: 220px;
 }
 
 #info dl {

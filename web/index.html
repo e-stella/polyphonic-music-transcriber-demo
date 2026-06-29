@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Score Transcriber Demo</title>
   <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.5.0"></script>
   <script src="https://unpkg.com/opensheetmusicdisplay@1.8.9/build/opensheetmusicdisplay.min.js"></script>
 </head>
 <body>
   <main class="container">
     <header>
       <h1>Score Transcriber</h1>
-      <p class="subtitle">Demo — short clips → MIDI + MusicXML</p>
+      <p class="subtitle">Demo — play back MIDI and compare notation views</p>
     </header>
 
     <form id="upload-form">
@@ -58,12 +59,30 @@
     <section id="results" class="card hidden">
       <h2>Results</h2>
       <div id="info"></div>
-      <div class="actions">
-        <a id="midi-link" class="button" href="#" download>Download MIDI</a>
-        <a id="xml-link" class="button secondary" href="#" download>Download MusicXML</a>
-        <button type="button" id="preview-btn" class="button secondary">Preview score</button>
+      <div id="player-section" class="hidden">
+        <p id="player-status" class="hint">Loading piano sound…</p>
+        <midi-player id="midi-player" sound-font visualizer="#midi-visualizer"></midi-player>
+
+        <div class="view-tabs" role="tablist" aria-label="Notation view">
+          <button type="button" class="view-tab active" role="tab" aria-selected="true" data-tab="piano-roll">Piano roll</button>
+          <button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="staff">Staff (Magenta)</button>
+          <button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="osmd">Sheet (OSMD)</button>
+        </div>
+
+        <div id="tab-piano-roll" class="tab-panel" role="tabpanel">
+          <p class="hint tab-caption">Raw MIDI timing — best match for playback accuracy.</p>
+          <midi-visualizer type="piano-roll" id="midi-visualizer"></midi-visualizer>
+        </div>
+        <div id="tab-staff" class="tab-panel hidden" role="tabpanel">
+          <p class="hint tab-caption">Magenta staff renderer — sheet-style view from the same MIDI (quantized for display).</p>
+          <div id="staff-container"></div>
+        </div>
+        <div id="tab-osmd" class="tab-panel hidden" role="tabpanel">
+          <p class="hint tab-caption">MusicXML engraved via OpenSheetMusicDisplay — prettier, quantized notation.</p>
+          <div id="osmd-container"></div>
+          <p id="osmd-unavailable" class="hint hidden">MusicXML export unavailable for this transcription.</p>
+        </div>
       </div>
-      <div id="osmd-container" class="hidden"></div>
     </section>
 
     <p class="hint" style="margin-top: 1.5rem; text-align: center;">

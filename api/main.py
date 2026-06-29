@@ -1,5 +1,6 @@
 """FastAPI server — demo export overlay (limits surface area when demo mode is on)."""
 
+import base64
 import shutil
 import uuid
 from pathlib import Path
@@ -97,28 +98,24 @@ async def transcribe(
         shutil.rmtree(job_dir, ignore_errors=True)
         raise HTTPException(status_code=500, detail=str(e))
 
+    midi_path = paths.get("midi")
+    if not midi_path or not Path(midi_path).exists():
+        shutil.rmtree(job_dir, ignore_errors=True)
+        raise HTTPException(status_code=500, detail="Score generation failed")
+
+    midi_b64 = base64.b64encode(Path(midi_path).read_bytes()).decode("ascii")
+
+    musicxml = None
+    xml_path = paths.get("musicxml")
+    if xml_path and Path(xml_path).exists():
+        musicxml = Path(xml_path).read_text(encoding="utf-8")
+
     return JSONResponse({
         "job_id": job_id,
         "info": info,
-        "midi_url": f"/api/download/{job_id}/midi",
-        "musicxml_url": f"/api/download/{job_id}/musicxml",
+        "midi_b64": midi_b64,
+        "musicxml": musicxml,
     })
-
-
-@app.get("/api/download/{job_id}/midi")
-async def download_midi(job_id: str):
-    path = OUTPUT_DIR / job_id / "score.mid"
-    if not path.exists():
-        raise HTTPException(status_code=404, detail="MIDI not found")
-    return FileResponse(path, media_type="audio/midi", filename="transcription.mid")
-
-
-@app.get("/api/download/{job_id}/musicxml")
-async def download_musicxml(job_id: str):
-    path = OUTPUT_DIR / job_id / "score.musicxml"
-    if not path.exists():
-        raise HTTPException(status_code=404, detail="MusicXML not found")
-    return FileResponse(path, media_type="application/xml", filename="transcription.musicxml")
 
 
 @app.get("/api/config")
