@@ -1,3 +1,13 @@
+:root {
+  --accent: #34c759;
+  --accent-hover: #2db84d;
+  --accent-muted: #1e6b35;
+  --note-fill: #34c759;
+  --note-stroke: #1e8f3f;
+  --note-active-fill: #7dff9a;
+  --note-active-stroke: #34c759;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -90,13 +100,18 @@ select {
   font-size: 0.85rem;
 }
 
+.panel-note {
+  margin: 0 0 0.75rem;
+  line-height: 1.45;
+}
+
 button,
 .button {
   display: inline-block;
   padding: 0.65rem 1.2rem;
   border-radius: 8px;
   border: none;
-  background: #4c8bf5;
+  background: var(--accent);
   color: white;
   font-weight: 600;
   cursor: pointer;
@@ -129,6 +144,10 @@ button:disabled {
   margin-top: 1rem;
 }
 
+#midi-player-wrap.hidden {
+  display: none;
+}
+
 #player-section midi-player {
   display: block;
   width: 100%;
@@ -154,13 +173,13 @@ button:disabled {
 }
 
 .view-tab:hover:not(:disabled) {
-  border-color: #4c8bf5;
+  border-color: var(--accent);
   color: #e8eaed;
 }
 
 .view-tab.active {
-  background: #4c8bf5;
-  border-color: #4c8bf5;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 
@@ -173,6 +192,74 @@ button:disabled {
   margin: 0 0 0.5rem;
 }
 
+.stem-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.stem-row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr auto auto auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+.stem-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stem-row audio {
+  width: 100%;
+  height: 2rem;
+}
+
+.stem-volume {
+  width: 6rem;
+}
+
+.stem-mute.active,
+.stem-solo.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.stem-download {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.85rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.part-row {
+  display: grid;
+  grid-template-columns: 5.5rem auto auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.65rem;
+}
+
+#roll-part-controls {
+  margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .stem-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .stem-label {
+    grid-column: 1 / -1;
+  }
+
+  .stem-row audio {
+    grid-column: 1 / -1;
+  }
+}
+
 .tab-panel midi-visualizer {
   display: block;
   width: 100%;
@@ -181,27 +268,6 @@ button:disabled {
   background: #fff;
   border-radius: 8px;
   padding: 0.25rem;
-}
-
-#staff-container {
-  min-height: 320px;
-  overflow-x: auto;
-  background: #fff;
-  border-radius: 8px;
-  padding: 0.25rem;
-}
-
-#staff-container svg {
-  display: block;
-  min-width: 100%;
-}
-
-#osmd-container {
-  overflow-x: auto;
-  background: #fff;
-  border-radius: 8px;
-  padding: 0.5rem;
-  min-height: 220px;
 }
 
 #info dl {
@@ -214,4 +280,91 @@ button:disabled {
 
 #info dt {
   color: #9aa0a6;
+}
+
+/* Per-part piano-roll colors (fixed instrument index: 0–3) */
+#midi-visualizer svg rect.note[data-instrument="0"] {
+  fill: #e85d5d;
+  stroke: #b93d3d;
+}
+
+#midi-visualizer svg rect.note[data-instrument="1"] {
+  fill: #5b8def;
+  stroke: #3a6fd4;
+}
+
+#midi-visualizer svg rect.note[data-instrument="2"] {
+  fill: #c084fc;
+  stroke: #9333ea;
+}
+
+#midi-visualizer svg rect.note[data-instrument="3"] {
+  fill: #34c759;
+  stroke: #1e8f3f;
+}
+
+#midi-visualizer svg rect.note[data-instrument="0"].active {
+  fill: #ff9a9a;
+  stroke: #e85d5d;
+}
+
+#midi-visualizer svg rect.note[data-instrument="1"].active {
+  fill: #8fb4ff;
+  stroke: #5b8def;
+}
+
+#midi-visualizer svg rect.note[data-instrument="2"].active {
+  fill: #ddb3ff;
+  stroke: #c084fc;
+}
+
+#midi-visualizer svg rect.note[data-instrument="3"].active {
+  fill: #7dff9a;
+  stroke: #34c759;
+}
+
+#midi-visualizer svg rect.note {
+  stroke-width: 1px;
+}
+
+#midi-visualizer svg rect.note.active {
+  stroke-width: 2px;
+}
+
+.part-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.part-swatch::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.part-row[data-stem="drums"] .part-swatch::before {
+  background: #e85d5d;
+}
+
+.part-row[data-stem="bass"] .part-swatch::before {
+  background: #5b8def;
+}
+
+.part-row[data-stem="other"] .part-swatch::before {
+  background: #c084fc;
+}
+
+.part-row[data-stem="vocals"] .part-swatch::before {
+  background: #34c759;
+}
+
+midi-player::part(play-button) {
+  color: var(--accent);
+}
+
+midi-player::part(play-button):hover {
+  color: var(--note-active-fill);
 }

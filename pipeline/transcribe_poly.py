@@ -1,7 +1,6 @@
 """Polyphonic transcription via Spotify Basic Pitch."""
 
 from pathlib import Path
-import tempfile
 
 import librosa
 
@@ -16,11 +15,8 @@ def _basic_pitch_available():
         return False
 
 
-def predict_polyphonic(audio_path, params: BasicPitchParams | None = None, *, midi_tempo=120):
-    """
-    Run Basic Pitch once. Returns (hz_note_events, pretty_midi_object).
-    hz_note_events: list of (start_sec, end_sec, frequency_hz)
-    """
+def transcribe_polyphonic(audio_path, params: BasicPitchParams | None = None, *, midi_tempo=120):
+    """Run Basic Pitch on an audio file path. Returns (start, end, freq_hz) events."""
     if not _basic_pitch_available():
         raise RuntimeError(
             "basic-pitch is not installed. Install with: pip install basic-pitch"
@@ -29,7 +25,7 @@ def predict_polyphonic(audio_path, params: BasicPitchParams | None = None, *, mi
     from basic_pitch.inference import predict
 
     p = params or DEFAULT_PARAMS
-    _, midi_data, note_events = predict(
+    _, _, note_events = predict(
         str(audio_path),
         onset_threshold=p.onset_threshold,
         frame_threshold=p.frame_threshold,
@@ -47,44 +43,11 @@ def predict_polyphonic(audio_path, params: BasicPitchParams | None = None, *, mi
             continue
         freq = float(librosa.midi_to_hz(pitch_midi))
         results.append((float(start), float(end), freq))
-
-    return results, midi_data
-
-
-def transcribe_polyphonic(audio_path, params: BasicPitchParams | None = None, *, midi_tempo=120):
-    """Run Basic Pitch on an audio file path."""
-    notes, _ = predict_polyphonic(audio_path, params=params, midi_tempo=midi_tempo)
-    return notes
-
-
-def export_basic_pitch_midi(audio_path, out_path, params: BasicPitchParams | None = None, *, midi_tempo=120):
-    """Write Basic Pitch's native single-track PrettyMIDI output."""
-    _, midi_data = predict_polyphonic(audio_path, params=params, midi_tempo=midi_tempo)
-    out_path = Path(out_path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    midi_data.write(str(out_path))
-    return str(out_path)
-
-
-def transcribe_polyphonic_from_array(audio, sr, params: BasicPitchParams | None = None, *, midi_tempo=120):
-    """Write temp WAV and run Basic Pitch."""
-    from pipeline.audio import save_wav
-
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        tmp_path = Path(tmp.name)
-
-    try:
-        save_wav(audio, sr, tmp_path)
-        return transcribe_polyphonic(tmp_path, params=params, midi_tempo=midi_tempo)
-    finally:
-        tmp_path.unlink(missing_ok=True)
+    return results
 
 
 def estimate_polyphony_ratio(audio_path, sample_duration=30.0, params: BasicPitchParams | None = None):
-    """
-    Rough overlap ratio from Basic Pitch output (0 = mono-like, 1 = dense poly).
-    Uses at most sample_duration seconds for speed.
-    """
+    """Rough overlap ratio from Basic Pitch output (0 = mono-like, 1 = dense poly)."""
     if not _basic_pitch_available():
         return 0.0
 
@@ -93,6 +56,7 @@ def estimate_polyphony_ratio(audio_path, sample_duration=30.0, params: BasicPitc
         return 0.0
 
     from pipeline.audio import save_wav
+    import tempfile
 
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
         tmp_path = Path(tmp.name)

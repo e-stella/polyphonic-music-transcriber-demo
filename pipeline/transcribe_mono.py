@@ -51,8 +51,8 @@ def segment_into_notes(times, f0, voiced_flag, onset_times, min_note_sec=0.08):
     return note_events
 
 
-def transcribe_monophonic(audio, sr=DEFAULT_SR):
+def transcribe_monophonic(audio, sr=DEFAULT_SR, *, fmin=FMIN_HZ, fmax=FMAX_HZ):
     """Run full monophonic path on audio array. Returns list of NoteEvent."""
-    times, f0, voiced_flag = track_pitch(audio, sr)
+    times, f0, voiced_flag = track_pitch(audio, sr, fmin=fmin, fmax=fmax)
     onset_times = detect_onsets(audio, sr)
     return segment_into_notes(times, f0, voiced_flag, onset_times)

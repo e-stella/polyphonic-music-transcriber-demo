@@ -11,17 +11,16 @@ license: mit
 
 # Score Transcriber — Demo
 
-Upload a short audio clip and **view + play back the transcribed MIDI** in your browser (piano roll, like Basic Pitch).
+Upload a short audio clip, preview **Demucs stem separation**, and play back a **multi-part piano roll** in the browser.
 
-**Demo limits:** max **30 seconds**, **jazz / classical** full-mix transcription (Basic Pitch).  
-Full product — multi-part band scores, more genres, longer audio — coming soon.
+**Demo limits:** max **30 seconds**, **pop / classical** presets, in-browser preview only (no score export).
 
 ## Try it
 
 1. Open the **App** tab above.
 2. Upload wav/mp3/m4a (≤30s).
-3. Choose jazz or classical → **Transcribe**.
-4. Play the transcription and switch tabs to compare **Piano roll**, **Staff (Magenta)**, and **Sheet (OSMD)**.
+3. Choose pop or classical → **Transcribe**.
+4. **Stems** — listen to or download each separated track. **Piano roll** — mute/solo transcribed parts.
 
 ## Run locally
 
@@ -36,6 +35,6 @@ Open [http://127.0.0.1:7860](http://127.0.0.1:7860).
 
 ## Stack
 
-Python · FastAPI · Basic Pitch · music21
+Python · FastAPI · Demucs · Basic Pitch · pYIN · Magenta (browser piano roll)
 
-This is a **limited public demo**. The production pipeline adds stem separation, genre routing, and rhythm inference — not all features are exposed here.
+This is a **limited public demo**. The full product adds more genres, advanced tuning, MIDI/PDF export, and longer audio — hosted separately.

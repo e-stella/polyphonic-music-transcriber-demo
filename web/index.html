@@ -4,15 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Score Transcriber Demo</title>
-  <link rel="stylesheet" href="/static/style.css" />
+  <link rel="stylesheet" href="/static/style.css?v=demo-1" />
   <script src="https://cdn.jsdelivr.net/combine/npm/tone@14.7.58,npm/@magenta/music@1.23.1/es6/core.js,npm/html-midi-player@1.5.0"></script>
-  <script src="https://unpkg.com/opensheetmusicdisplay@1.8.9/build/opensheetmusicdisplay.min.js"></script>
 </head>
 <body>
   <main class="container">
     <header>
       <h1>Score Transcriber</h1>
-      <p class="subtitle">Demo — play back MIDI and compare notation views</p>
+      <p class="subtitle">Demo — separate stems, then preview transcription</p>
     </header>
 
     <form id="upload-form">
@@ -29,19 +28,20 @@
 
       <section class="card">
         <h2>Style</h2>
-        <p class="hint" id="route-hint">Full-mix transcription (demo: jazz or classical).</p>
+        <p class="hint" id="route-hint">Band-style upload: Demucs stem split, then per-part transcription preview.</p>
+        <p class="hint panel-note">The full production app — with many more genres and automatic pipeline routing for each — is coming soon on our main site (separate from this demo).</p>
         <label>
           Genre
           <select id="genre" required>
-            <option value="jazz" selected>Jazz</option>
+            <option value="pop" selected>Pop</option>
             <option value="classical">Classical</option>
           </select>
         </label>
-        <input type="hidden" id="ensemble" value="multiple" />
       </section>
 
       <section class="card">
         <h2>Overrides (optional)</h2>
+        <p class="hint panel-note">The full product includes advanced tuning: sensitivity, pitch-range limits, onset thresholds, and per-stem overrides.</p>
         <div class="grid">
           <label>BPM <input type="number" id="bpm" min="20" max="300" step="1" placeholder="auto" /></label>
           <label>Time sig <input type="text" id="time-sig" placeholder="4/4" /></label>
@@ -58,38 +58,43 @@
 
     <section id="results" class="card hidden">
       <h2>Results</h2>
+      <p class="hint panel-note">Multi-part MIDI export and PDF score export are available in the full product. This demo is in-browser preview only.</p>
       <div id="info"></div>
       <div id="player-section" class="hidden">
-        <p id="player-status" class="hint">Loading piano sound…</p>
-        <midi-player id="midi-player" sound-font visualizer="#midi-visualizer"></midi-player>
-
-        <div class="view-tabs" role="tablist" aria-label="Notation view">
-          <button type="button" class="view-tab active" role="tab" aria-selected="true" data-tab="piano-roll">Piano roll</button>
-          <button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="staff">Staff (Magenta)</button>
-          <button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="osmd">Sheet (OSMD)</button>
+        <div id="midi-player-wrap">
+          <p id="player-status" class="hint">Loading piano sound…</p>
+          <midi-player id="midi-player" sound-font visualizer="#midi-visualizer"></midi-player>
         </div>
 
-        <div id="tab-piano-roll" class="tab-panel" role="tabpanel">
-          <p class="hint tab-caption">Raw MIDI timing — best match for playback accuracy.</p>
+        <div class="view-tabs" role="tablist" aria-label="Results view">
+          <button type="button" class="view-tab active" role="tab" aria-selected="true" data-tab="stems">Stems</button>
+          <button type="button" class="view-tab" role="tab" aria-selected="false" data-tab="piano-roll">Piano roll</button>
+        </div>
+
+        <div id="tab-stems" class="tab-panel" role="tabpanel">
+          <p class="hint tab-caption">Step 1 — Demucs htdemucs: vocals, drums, bass, other (stereo preview). Download WAV for troubleshooting.</p>
+          <div class="stem-toolbar">
+            <button type="button" id="stems-play-all" class="button secondary">Play all</button>
+            <button type="button" id="stems-stop-all" class="button secondary">Stop all</button>
+          </div>
+          <div id="stem-controls"></div>
+          <p id="stems-unavailable" class="hint hidden">Stem separation unavailable for this upload.</p>
+          <p id="stems-error" class="hint hidden"></p>
+        </div>
+
+        <div id="tab-piano-roll" class="tab-panel hidden" role="tabpanel">
+          <p class="hint tab-caption">Step 2 — synthesized MIDI from each transcribed stem (not the raw stem audio). Mute parts to isolate them.</p>
+          <div id="roll-part-controls"></div>
           <midi-visualizer type="piano-roll" id="midi-visualizer"></midi-visualizer>
-        </div>
-        <div id="tab-staff" class="tab-panel hidden" role="tabpanel">
-          <p class="hint tab-caption">Magenta staff renderer — sheet-style view from the same MIDI (quantized for display).</p>
-          <div id="staff-container"></div>
-        </div>
-        <div id="tab-osmd" class="tab-panel hidden" role="tabpanel">
-          <p class="hint tab-caption">MusicXML engraved via OpenSheetMusicDisplay — prettier, quantized notation.</p>
-          <div id="osmd-container"></div>
-          <p id="osmd-unavailable" class="hint hidden">MusicXML export unavailable for this transcription.</p>
         </div>
       </div>
     </section>
 
     <p class="hint" style="margin-top: 1.5rem; text-align: center;">
-      Demo only — 30s max. Full version with band stems and more genres coming soon.
+      Demo only — 30s max.
     </p>
   </main>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=demo-1"></script>
 </body>
 </html>

@@ -43,8 +43,14 @@ def is_demo_mode() -> bool:
 # Demucs htdemucs stem names
 STEM_NAMES = ("drums", "bass", "other", "vocals")
 
-# RMS below this (after normalization) => stem treated as silent in auto mode
-STEM_SILENCE_RMS = 0.02
+# RMS below this on raw mono stem => true silence
+STEM_SILENCE_RMS = 0.001
+
+# Stems below this RMS are treated as Demucs bleed unless relatively loud enough
+STEM_BLEED_ABSOLUTE = 0.015
+
+# Stem must reach this fraction of the loudest stem to count as active
+STEM_SILENCE_RELATIVE = 0.30
 
 # Fraction of analysis frames with overlapping Basic Pitch notes => polyphonic
 POLY_OVERLAP_THRESHOLD = 0.05

@@ -4,7 +4,7 @@ numpy>=1.24.0
 soundfile>=0.12.0
 certifi>=2024.0.0
 
-# Notation
+# Notation (key detection)
 music21>=9.1.0
 
 # Source separation (htdemucs 4-stem)
