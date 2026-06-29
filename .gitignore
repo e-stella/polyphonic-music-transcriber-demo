@@ -1,0 +1,11 @@
+outputs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.mid
+*.musicxml
+*.wav
+*.mp3
+*.m4a
+.env

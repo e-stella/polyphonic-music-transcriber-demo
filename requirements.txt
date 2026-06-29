@@ -1,0 +1,22 @@
+# Core audio / ML
+librosa>=0.10.0
+numpy>=1.24.0
+soundfile>=0.12.0
+certifi>=2024.0.0
+
+# Notation
+music21>=9.1.0
+
+# Source separation (htdemucs 4-stem)
+demucs>=4.0.0
+torch>=2.0.0
+# Note: we load/save audio via librosa/soundfile, not torchaudio.load(), so
+# torchcodec is NOT required despite recent torchaudio changes.
+
+# Polyphonic transcription (optional but recommended for drums/other)
+basic-pitch>=0.3.0
+
+# Web app (local)
+fastapi>=0.110.0
+uvicorn[standard]>=0.27.0
+python-multipart>=0.0.9

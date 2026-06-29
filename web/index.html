@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Score Transcriber Demo</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://unpkg.com/opensheetmusicdisplay@1.8.9/build/opensheetmusicdisplay.min.js"></script>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>Score Transcriber</h1>
+      <p class="subtitle">Demo — short clips → MIDI + MusicXML</p>
+    </header>
+
+    <form id="upload-form">
+      <section class="card">
+        <label class="file-label">
+          <span id="max-duration-label">Audio file (wav/mp3/m4a)</span>
+          <input type="file" id="audio-file" accept="audio/*" required />
+        </label>
+        <label>
+          Title (optional)
+          <input type="text" id="title" placeholder="My Song" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Style</h2>
+        <p class="hint" id="route-hint">Full-mix transcription (demo: jazz or classical).</p>
+        <label>
+          Genre
+          <select id="genre" required>
+            <option value="jazz" selected>Jazz</option>
+            <option value="classical">Classical</option>
+          </select>
+        </label>
+        <input type="hidden" id="ensemble" value="multiple" />
+      </section>
+
+      <section class="card">
+        <h2>Overrides (optional)</h2>
+        <div class="grid">
+          <label>BPM <input type="number" id="bpm" min="20" max="300" step="1" placeholder="auto" /></label>
+          <label>Time sig <input type="text" id="time-sig" placeholder="4/4" /></label>
+        </div>
+      </section>
+
+      <button type="submit" id="submit-btn">Transcribe</button>
+    </form>
+
+    <section id="status" class="card hidden">
+      <p id="status-text">Processing…</p>
+      <p id="status-detail" class="hint"></p>
+    </section>
+
+    <section id="results" class="card hidden">
+      <h2>Results</h2>
+      <div id="info"></div>
+      <div class="actions">
+        <a id="midi-link" class="button" href="#" download>Download MIDI</a>
+        <a id="xml-link" class="button secondary" href="#" download>Download MusicXML</a>
+        <button type="button" id="preview-btn" class="button secondary">Preview score</button>
+      </div>
+      <div id="osmd-container" class="hidden"></div>
+    </section>
+
+    <p class="hint" style="margin-top: 1.5rem; text-align: center;">
+      Demo only — 30s max. Full version with band stems and more genres coming soon.
+    </p>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
